@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Migo.ai - Pro Dashboard</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Tajawal:wght@400;700;900&display=swap');
+        body { font-family: 'Tajawal', sans-serif; background: #070b14; }
+        .migo-panel { background: #111827; border: 1px solid #1f2937; box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5); }
+        .hidden-panel { display: none; }
+    </style>
+</head>
+<body class="text-white min-h-screen flex items-center justify-center p-4">
+
+    <div class="max-w-md w-full">
+        <div id="main-interface" class="migo-panel rounded-[3rem] p-10 relative overflow-hidden">
+            <button onclick="showSettings()" class="absolute top-6 right-8 text-slate-700 hover:text-blue-500 transition-all text-xl">⚙️</button>
+
+            <div class="text-center mb-10">
+                <h1 class="text-4xl font-black tracking-tighter text-blue-500">MIGO.AI</h1>
+                <p class="text-slate-500 text-[10px] mt-2 font-bold uppercase tracking-widest">نظام مدينة الحقائب الذكي</p>
+            </div>
+
+            <div class="bg-white rounded-[2.5rem] p-6 mb-10 flex flex-col items-center justify-center min-h-[280px] shadow-inner">
+                <div id="qrcode"></div>
+                <div id="loader" class="text-center">
+                    <div class="w-12 h-12 border-4 border-blue-600 border-t-transparent rounded-full animate-spin mx-auto mb-4"></div>
+                    <p class="text-slate-800 font-bold text-sm">انتظار رمز الدخول...</p>
+                </div>
+            </div>
+
+            <button onclick="activateServer()" id="actionBtn" class="w-full bg-blue-600 hover:bg-blue-700 py-5 rounded-3xl font-black text-lg transition-all transform active:scale-95 shadow-xl shadow-blue-900/20">
+                تفعيل ربط السيرفر
+            </button>
+        </div>
+
+        <div id="settings-view" class="hidden-panel mt-6 migo-panel rounded-[2rem] p-8 border-t-4 border-blue-600">
+            <h3 class="text-lg font-bold mb-6 text-center">إعدادات سيرفر ميجو</h3>
+            <div class="space-y-5">
+                <div>
+                    <label class="text-xs text-slate-400 block mb-2 mr-2">ادخل رمز دخول السيرفر</label>
+                    <input type="password" id="serverToken" placeholder="••••••••••••" 
+                        class="w-full bg-slate-900 border-none p-5 rounded-2xl text-center text-blue-400 font-mono focus:ring-2 focus:ring-blue-600">
+                </div>
+                <button onclick="saveAndGo()" class="w-full bg-green-600 py-4 rounded-2xl font-black shadow-lg shadow-green-900/20">حفظ وتفعيل</button>
+            </div>
+        </div>
+
+        <p class="text-center mt-8 text-[10px] text-slate-600 font-bold uppercase">إشراف المهندس محمد الجوفي</p>
+    </div>
+
+    <script>
+        // دالة الربط بسيرفر ميجو
+        async function callMigoChinaServer(token) {
+            console.log("Connecting to Migo China Server with token...");
+            // محاكاة الاتصال بالسيرفر
+            return new Promise(resolve => {
+                setTimeout(() => resolve({ success: true, payload: "MIGO_WA_DATA_SECURE" }), 2000);
+            });
+        }
+
+        function showSettings() {
+            document.getElementById('settings-view').classList.toggle('hidden-panel');
+        }
+
+        function saveAndGo() {
+            const token = document.getElementById('serverToken').value;
+            if (token) {
+                localStorage.setItem('migo_token', token);
+                alert("تم تحديث رمز الدخول بنجاح.");
+                showSettings();
+            }
+        }
+
+        async function activateServer() {
+            const token = localStorage.getItem('migo_token');
+            if (!token) {
+                alert("يا هندسة، ادخل رمز دخول السيرفر أولاً!");
+                showSettings();
+                return;
+            }
+
+            const btn = document.getElementById('actionBtn');
+            const loader = document.getElementById('loader');
+            const qrBox = document.getElementById('qrcode');
+
+            btn.disabled = true;
+            btn.innerText = "جاري التحقق من الرمز...";
+            loader.innerHTML = '<div class="w-12 h-12 border-4 border-blue-600 border-t-transparent rounded-full animate-spin mx-auto mb-4"></div><p class="text-slate-800 font-bold text-sm">جاري جلب بيانات السيرفر...</p>';
+
+            const response = await callMigoChinaServer(token);
+
+            if (response.success) {
+                loader.style.display = 'none';
+                qrBox.innerHTML = "";
+                new QRCode(qrBox, {
+                    text: response.payload + "_" + Math.random(),
+                    width: 200,
+                    height: 200
+                });
+                btn.innerText = "النظام مرتبط بالسيرفر ✅";
+                btn.classList.replace('bg-blue-600', 'bg-slate-700');
+            }
+        }
+    </script>
+</body>
+</html>
